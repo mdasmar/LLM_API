@@ -1,10 +1,10 @@
 from src.llm_api.config import settings
-from src.llm_api.models import Request,Response
+from src.llm_api.models import chatRequest,Response
 from src.llm_api.rate_limiter import check_rate_limit
 from src.llm_api.security import verify
 from src.llm_api.services.llm_service import retry,stream
 
-from fastapi import FastAPI,BackgroundTasks,Depends,Header,HTTPException,Request
+from fastapi import FastAPI,BackgroundTasks,Depends,Header,HTTPException
 import json
 import uvicorn
 import asyncio
@@ -35,7 +35,7 @@ def chat_logs(message:str,answer:str):
                                ensure_ascii=False)+"\n")
 
 @app.get("/",response_class=HTMLResponse)
-async def home(request:Request):
+async def home(request:chatRequest):
     "UI interface"
 
     return templates.TemplateResponse(request=request,
@@ -50,7 +50,7 @@ async def health():
             "environment":settings.environment}
 
 @app.post("/v1/chat",response_model=Response)
-async def chat(request:Request,bkgrnd_task:BackgroundTasks,api_key:str=Depends(verify),idempotency_key:str|None=Header(default=None,alias="Idempotency-key")):
+async def chat(request:chatRequest,bkgrnd_task:BackgroundTasks,api_key:str=Depends(verify),idempotency_key:str|None=Header(default=None,alias="Idempotency-key")):
     """Normal non streaming response"""
     check_rate_limit(api_key)
     if idempotency_key and idempotency_key in idempotent_store:
@@ -72,7 +72,7 @@ async def chat(request:Request,bkgrnd_task:BackgroundTasks,api_key:str=Depends(v
                             detail=f"Error {e}")
     response=Response(answer=answer,
                       model=settings.llm_model,
-                      chache=False)
+                      cached=False)
     if idempotency_key:
         idempotent_store[idempotency_key]=response
 
@@ -83,7 +83,7 @@ async def chat(request:Request,bkgrnd_task:BackgroundTasks,api_key:str=Depends(v
     return response
 
 @app.post("/v1/stream")
-async def stream_chat(request:Request,api_key:str=Depends(verify)):
+async def stream_chat(request:chatRequest,api_key:str=Depends(verify)):
     "Streaming response"
     check_rate_limit(api_key)
 

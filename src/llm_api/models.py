@@ -1,6 +1,6 @@
 from pydantic import BaseModel,Field
 
-class Request(BaseModel):
+class chatRequest(BaseModel):
     """Prompt sent by user"""
     
     message:str=Field(min_length=2,max_length=1000)
@@ -12,4 +12,4 @@ class Response(BaseModel):
     answer:str
     model:str
     #demo for showing execution logs are saved in database or not
-    cached=bool=False
+    cached:bool=False
