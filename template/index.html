@@ -4,426 +4,59 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LLM API | AI Chat</title>
-    <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <title>LLM API</title>
+    <link rel="stylesheet" href="/static/style.css">
 </head>
-
 <body>
-<div class="app-container">
 
-    <aside class="sidebar">
-        <div class="brand">
-            <div class="brand-icon">✦</div>
-            <div>
-                <h2>LLM API</h2>
-                <span>AI Assistant</span>
-            </div>
-        </div>
+    <div class="container">
 
-        <button class="new-chat-btn" id="newChatBtn">
-            <span>＋</span> New Chat
-        </button>
-
-        <div class="sidebar-section">
-            <p class="section-label">WORKSPACE</p>
-            <div class="sidebar-item active">
-                <span>◈</span> AI Chat
-            </div>
-            <div class="sidebar-item" id="healthBtn">
-                <span>♥</span> API Health
-            </div>
-        </div>
-
-        <div class="sidebar-bottom">
-            <div class="api-status">
-                <span class="status-dot" id="statusDot"></span>
-                <span id="statusText">Checking API...</span>
-            </div>
-            <div class="sidebar-footer">
-                <span>Powered by FastAPI</span>
-                <span>v1.0.0</span>
-            </div>
-        </div>
-    </aside>
-
-    <main class="main-content">
-
-        <header class="topbar">
-            <div>
-                <h3>AI Assistant</h3>
-                <p>Chat with your language model</p>
-            </div>
-
-            <button class="settings-btn" id="settingsBtn">
-                ⚙ Settings
-            </button>
+        <header>
+            <h1>LLM API</h1>
+            <p>AI Chat Assistant</p>
+            <span id="status">Checking server...</span>
         </header>
 
-        <section class="chat-area" id="chatArea">
+        <div class="settings">
 
-            <div class="welcome-screen" id="welcomeScreen">
-                <div class="welcome-icon">✦</div>
-                <h1>How can I help you today?</h1>
-                <p>Ask anything and get intelligent responses powered by your LLM API.</p>
+            <label>API Key</label>
+            <input type="password" id="apiKey"
+                   placeholder="Enter your API key">
 
-                <div class="suggestions">
-                    <button class="suggestion" data-prompt="Explain how FastAPI works">
-                        <span>⚡</span>
-                        <div>
-                            <strong>FastAPI</strong>
-                            <small>Explain FastAPI architecture</small>
-                        </div>
-                    </button>
+            <label>Temperature</label>
+            <input type="number" id="temperature"
+                   value="0.7" min="0" max="2" step="0.1">
 
-                    <button class="suggestion" data-prompt="Explain Large Language Models">
-                        <span>🧠</span>
-                        <div>
-                            <strong>AI & LLMs</strong>
-                            <small>Learn about language models</small>
-                        </div>
-                    </button>
-
-                    <button class="suggestion" data-prompt="Write a Python function to reverse a string">
-                        <span>⌘</span>
-                        <div>
-                            <strong>Code Assistant</strong>
-                            <small>Generate Python code</small>
-                        </div>
-                    </button>
-
-                    <button class="suggestion" data-prompt="What are the best practices for building production APIs?">
-                        <span>🚀</span>
-                        <div>
-                            <strong>Development</strong>
-                            <small>Production engineering tips</small>
-                        </div>
-                    </button>
-                </div>
-            </div>
-
-            <div class="messages" id="messages"></div>
-
-        </section>
-
-        <footer class="input-section">
-            <div class="input-wrapper">
-                <textarea
-                    id="messageInput"
-                    placeholder="Message your AI assistant..."
-                    rows="1"
-                    maxlength="1000"
-                ></textarea>
-
-                <div class="input-actions">
-                    <div class="input-info">
-                        <span id="charCount">0 / 1000</span>
-                        <span class="separator">•</span>
-                        <span>Enter to send</span>
-                    </div>
-
-                    <div class="action-buttons">
-                        <button class="stop-btn hidden" id="stopBtn">■ Stop</button>
-                        <button class="send-btn" id="sendBtn" title="Send message">
-                            ↑
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <p class="disclaimer">
-                AI responses may contain inaccuracies. Verify important information.
-            </p>
-        </footer>
-
-    </main>
-</div>
-
-<div class="modal-overlay hidden" id="settingsModal">
-    <div class="settings-modal">
-        <div class="modal-header">
-            <div>
-                <h2>Settings</h2>
-                <p>Configure your API connection</p>
-            </div>
-            <button class="close-btn" id="closeSettings">×</button>
-        </div>
-
-        <div class="form-group">
-            <label for="apiUrl">API Base URL</label>
-            <input id="apiUrl" type="text" value="http://127.0.0.1:8080">
-        </div>
-
-        <div class="form-group">
-            <label for="apiKey">API Key</label>
-            <input id="apiKey" type="password" placeholder="Enter your API key">
-            <small>Sent using the X-API-KEY request header.</small>
-        </div>
-
-        <div class="form-group">
-            <label for="temperature">Temperature: <span id="tempValue">0.7</span></label>
-            <input id="temperature" type="range" min="0" max="2" step="0.1" value="0.7">
-            <div class="range-labels">
-                <span>Precise</span>
-                <span>Creative</span>
-            </div>
-        </div>
-
-        <div class="form-group">
             <label>Response Mode</label>
-            <select id="responseMode">
-                <option value="stream">Streaming</option>
-                <option value="normal">Normal</option>
+            <select id="mode">
+                <option value="chat">Normal Response</option>
+                <option value="stream">Streaming Response</option>
             </select>
+
         </div>
 
-        <button class="save-btn" id="saveSettings">Save Settings</button>
+        <div id="chatBox" class="chat-box">
+            <div class="message bot">
+                Hello! How can I help you today?
+            </div>
+        </div>
+
+        <form id="chatForm">
+            <textarea id="message"
+                      placeholder="Enter your message..."
+                      minlength="2"
+                      maxlength="1000"
+                      required></textarea>
+
+            <button type="submit" id="sendBtn">Send</button>
+        </form>
+
+        <button id="clearBtn" class="clear-btn">
+            Clear Chat
+        </button>
+
     </div>
-</div>
 
-<div class="toast" id="toast"></div>
-
-<script>
-    const API_URL = document.getElementById("apiUrl");
-    const API_KEY = document.getElementById("apiKey");
-    const temperature = document.getElementById("temperature");
-    const tempValue = document.getElementById("tempValue");
-    const responseMode = document.getElementById("responseMode");
-
-    const messageInput = document.getElementById("messageInput");
-    const messages = document.getElementById("messages");
-    const welcomeScreen = document.getElementById("welcomeScreen");
-
-    const sendBtn = document.getElementById("sendBtn");
-    const stopBtn = document.getElementById("stopBtn");
-    const chatArea = document.getElementById("chatArea");
-
-    let controller = null;
-    let isGenerating = false;
-
-    document.getElementById("settingsBtn").onclick = () => {
-        document.getElementById("settingsModal").classList.remove("hidden");
-    };
-
-    document.getElementById("closeSettings").onclick = () => {
-        document.getElementById("settingsModal").classList.add("hidden");
-    };
-
-    document.getElementById("saveSettings").onclick = () => {
-        document.getElementById("settingsModal").classList.add("hidden");
-        showToast("Settings updated");
-        checkHealth();
-    };
-
-    temperature.oninput = () => {
-        tempValue.textContent = temperature.value;
-    };
-
-    function showToast(message) {
-        const toast = document.getElementById("toast");
-        toast.textContent = message;
-        toast.classList.add("show");
-
-        setTimeout(() => toast.classList.remove("show"), 2500);
-    }
-
-    async function checkHealth() {
-        try {
-            const response = await fetch(
-                `${API_URL.value.trim().replace(/\/+$/, "")}/health`
-            );
-
-            if (!response.ok) throw new Error("API unavailable");
-
-            const data = await response.json();
-
-            document.getElementById("statusDot").classList.add("online");
-            document.getElementById("statusText").textContent =
-                data.status || "API Online";
-        } catch (error) {
-            document.getElementById("statusDot").classList.remove("online");
-            document.getElementById("statusText").textContent = "API Offline";
-        }
-    }
-
-    document.getElementById("healthBtn").onclick = checkHealth;
-
-    function addMessage(role, content = "") {
-        const wrapper = document.createElement("div");
-        wrapper.className = `message ${role}`;
-
-        const avatar = document.createElement("div");
-        avatar.className = "avatar";
-        avatar.textContent = role === "user" ? "You" : "✦";
-
-        const body = document.createElement("div");
-        body.className = "message-body";
-
-        const name = document.createElement("div");
-        name.className = "message-name";
-        name.textContent = role === "user" ? "You" : "AI Assistant";
-
-        const text = document.createElement("div");
-        text.className = "message-text";
-        text.textContent = content;
-
-        body.append(name, text);
-        wrapper.append(avatar, body);
-        messages.appendChild(wrapper);
-
-        chatArea.scrollTop = chatArea.scrollHeight;
-
-        return text;
-    }
-
-    async function sendMessage() {
-        const message = messageInput.value.trim();
-
-        if (!message || isGenerating) return;
-
-        if (!API_KEY.value.trim()) {
-            showToast("Please enter your API key in Settings");
-            document.getElementById("settingsModal").classList.remove("hidden");
-            return;
-        }
-
-        welcomeScreen.classList.add("hidden");
-
-        addMessage("user", message);
-
-        messageInput.value = "";
-        messageInput.style.height = "auto";
-        document.getElementById("charCount").textContent = "0 / 1000";
-
-        const assistantMessage = addMessage("assistant", "");
-        const baseUrl = API_URL.value.trim().replace(/\/+$/, "");
-
-        isGenerating = true;
-        controller = new AbortController();
-
-        sendBtn.classList.add("hidden");
-        stopBtn.classList.remove("hidden");
-
-        try {
-            const endpoint = responseMode.value === "stream"
-                ? "/v1/stream"
-                : "/v1/chat";
-
-            const response = await fetch(baseUrl + endpoint, {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    "X-API-KEY": API_KEY.value.trim()
-                },
-                body: JSON.stringify({
-                    message: message,
-                    temperature: parseFloat(temperature.value)
-                }),
-                signal: controller.signal
-            });
-
-            if (!response.ok) {
-                let errorMessage = `HTTP Error: ${response.status}`;
-
-                try {
-                    const errorData = await response.json();
-                    errorMessage = errorData.detail || errorMessage;
-                } catch {}
-
-                throw new Error(errorMessage);
-            }
-
-            if (responseMode.value === "stream") {
-                await handleStream(response, assistantMessage);
-            } else {
-                const data = await response.json();
-                assistantMessage.textContent = data.answer;
-            }
-
-        } catch (error) {
-            if (error.name === "AbortError") {
-                if (!assistantMessage.textContent) {
-                    assistantMessage.textContent = "Generation stopped.";
-                }
-            } else {
-                assistantMessage.textContent = "Error: " + error.message;
-                showToast(error.message);
-            }
-        } finally {
-            isGenerating = false;
-            controller = null;
-            sendBtn.classList.remove("hidden");
-            stopBtn.classList.add("hidden");
-            chatArea.scrollTop = chatArea.scrollHeight;
-        }
-    }
-
-    async function handleStream(response, outputElement) {
-        if (!response.body) {
-            throw new Error("Streaming is not supported by this browser.");
-        }
-
-        const reader = response.body.getReader();
-        const decoder = new TextDecoder();
-
-        while (true) {
-            const { value, done } = await reader.read();
-
-            if (done) break;
-
-            outputElement.textContent += decoder.decode(value, {
-                stream: true
-            });
-
-            chatArea.scrollTop = chatArea.scrollHeight;
-        }
-
-        outputElement.textContent += decoder.decode();
-    }
-
-    stopBtn.onclick = () => {
-        if (controller) controller.abort();
-    };
-
-    sendBtn.onclick = sendMessage;
-
-    messageInput.addEventListener("keydown", (event) => {
-        if (event.key === "Enter" && !event.shiftKey) {
-            event.preventDefault();
-            sendMessage();
-        }
-    });
-
-    messageInput.addEventListener("input", () => {
-        messageInput.style.height = "auto";
-        messageInput.style.height =
-            Math.min(messageInput.scrollHeight, 150) + "px";
-
-        document.getElementById("charCount").textContent =
-            `${messageInput.value.length} / 1000`;
-    });
-
-    document.querySelectorAll(".suggestion").forEach(button => {
-        button.onclick = () => {
-            messageInput.value = button.dataset.prompt;
-            messageInput.focus();
-            messageInput.dispatchEvent(new Event("input"));
-        };
-    });
-
-    document.getElementById("newChatBtn").onclick = () => {
-        if (isGenerating && controller) controller.abort();
-
-        messages.innerHTML = "";
-        welcomeScreen.classList.remove("hidden");
-        messageInput.value = "";
-        messageInput.focus();
-        messageInput.dispatchEvent(new Event("input"));
-    };
-
-    checkHealth();
-    setInterval(checkHealth, 30000);
-</script>
+    <script src="/static/app.js"></script>
 </body>
 </html>

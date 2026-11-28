@@ -1,137 +1,175 @@
-const apiKeyInput=document.getElementById("apiKey");
-const messageInput=document.getElementById("message");
-const normalButton=document.getElementById("normalButton");
-const streamButton=document.getElementById("streamButton");
-const output=document.getElementById("output");
-const statusLabel=document.getElementById("status");
 
-function setBusy(isBusy){
-    normalButton.disabled=isBusy;
-    streamButton.disabled=isBusy;
+const chatForm = document.getElementById("chatForm");
+const chatBox = document.getElementById("chatBox");
+const messageInput = document.getElementById("message");
+const apiKeyInput = document.getElementById("apiKey");
+const temperatureInput = document.getElementById("temperature");
+const modeInput = document.getElementById("mode");
+const sendBtn = document.getElementById("sendBtn");
+const clearBtn = document.getElementById("clearBtn");
+const statusText = document.getElementById("status");
+
+
+// Check API health
+async function checkHealth() {
+    try {
+        const response = await fetch("/health");
+
+        if (!response.ok) {
+            throw new Error("Server unavailable");
+        }
+
+        const data = await response.json();
+
+        statusText.textContent = "● Server " + data.status;
+        statusText.style.color = "#22c55e";
+
+    } catch (error) {
+        statusText.textContent = "● Server Offline";
+        statusText.style.color = "#ef4444";
+    }
 }
 
-function getMessage(){
-    return messageInput.value.trim();
+checkHealth();
+
+
+// Add message to chat box
+function addMessage(text, type) {
+    const div = document.createElement("div");
+
+    div.className = "message " + type;
+    div.textContent = text;
+
+    chatBox.appendChild(div);
+    chatBox.scrollTop = chatBox.scrollHeight;
+
+    return div;
 }
 
-function getApiKey(){
-    return apiKeyInput.value.trim();
-}
 
-function showError(message){
-    statusLabel.textContent="Error";
-    output.textContent=message;
-}
+// Send message
+chatForm.addEventListener("submit", async function (event) {
+    event.preventDefault();
 
-normalButton.addEventListener("click",async function(){
-    const message=getMessage();
-    const apiKey=getApiKey();
+    const message = messageInput.value.trim();
+    const apiKey = apiKeyInput.value.trim();
+    const temperature = Number(temperatureInput.value);
+    const mode = modeInput.value;
 
-    if (!message){
-        showError("Please enter a question.");
+    if (message.length < 2) {
+        alert("Enter at least 2 characters.");
         return;
     }
-    if (!apiKey){
-        showError("Please enter an API key.");
+
+    if (!apiKey) {
+        alert("Please enter your API key.");
         return;
     }
 
-    setBusy(true);
-    statusLabel.textContent = "Loading...";
-    output.textContent = "Waiting for the LLM...";
+    addMessage(message, "user");
 
-    try{
-        const response=await fetch("/v1/chat",{
-            method:"POST",
-            headers:{
-                "Content-Type":"application/json",
-                "X-API-Key":apiKey,
-                "Idempotency-Key":"web-"+Date.now()
+    messageInput.value = "";
+    sendBtn.disabled = true;
+    clearBtn.disabled = true;
+    sendBtn.textContent = "Sending...";
+
+    const botMessage = addMessage("Thinking...", "bot");
+
+    try {
+        const endpoint = mode === "stream"
+            ? "/v1/stream"
+            : "/v1/chat";
+
+        const response = await fetch(endpoint, {
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json",
+                "X-API-KEY": apiKey
             },
-            body:JSON.stringify({
-                message:message,
-                temperature:0.7
+
+            body: JSON.stringify({
+                message: message,
+                temperature: temperature
             })
         });
 
-        const data=await response.json();
+        if (!response.ok) {
+            const error = await response.json();
 
-        if(!response.ok){
-            throw new Error(data.detail||"Request failed");
+            throw new Error(
+                typeof error.detail === "string"
+                    ? error.detail
+                    : JSON.stringify(error.detail)
+            );
         }
-        output.textContent=data.answer +"\n\nModel: "+data.model +"\nCached: " +data.cached;
-        statusLabel.textContent="Completed";
 
-    }
-    catch(error){
-        showError(error.message);
-    } 
-    finally{
-        setBusy(false);
+        // Streaming response
+        if (mode === "stream") {
+            botMessage.textContent = "";
+
+            const reader = response.body.getReader();
+            const decoder = new TextDecoder();
+
+            while (true) {
+                const { done, value } = await reader.read();
+
+                if (done) break;
+
+                botMessage.textContent += decoder.decode(
+                    value,
+                    { stream: true }
+                );
+
+                chatBox.scrollTop = chatBox.scrollHeight;
+            }
+
+            botMessage.textContent += decoder.decode();
+
+        } else {
+
+            // Normal response
+            const data = await response.json();
+
+            botMessage.textContent = data.answer;
+
+            botMessage.textContent +=
+                "\n\nModel: " + data.model;
+
+            botMessage.textContent +=
+                "\nCached: " + (data.cached ? "Yes" : "No");
+        }
+
+    } catch (error) {
+        botMessage.className = "message error";
+        botMessage.textContent = "Error: " + error.message;
+
+    } finally {
+        sendBtn.disabled = false;
+        clearBtn.disabled = false;
+        sendBtn.textContent = "Send";
+
+        chatBox.scrollTop = chatBox.scrollHeight;
+        messageInput.focus();
     }
 });
 
-streamButton.addEventListener("click",async function(){
-    const message=getMessage();
-    const apiKey=getApiKey();
 
-    if (!message){
-        showError("Please enter a question.");
-        return;
-    }
-    if (!apiKey){
-        showError("Please enter an API key.");
-        return;
-    }
-    setBusy(true);
-    statusLabel.textContent = "Streaming...";
-    output.textContent="";
+// Clear chat
+clearBtn.addEventListener("click", function () {
+    chatBox.innerHTML = "";
 
-    try{
-        const response=await fetch("/v1/stream",{
-            method:"POST",
-            headers:{
-                "Content-Type":"application/json",
-                "X-API-Key":apiKey
-            },
-            body:JSON.stringify({
-                message:message,
-                temperature:0.7
-            })
-        });
+    addMessage("Hello! How can I help you today?", "bot");
+});
 
-        if (!response.ok){
-            const data=await response.json();
-            throw new Error(data.detail||"Streaming failed");
+
+// Send message using Enter
+messageInput.addEventListener("keydown", function (event) {
+    if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+
+        if (!sendBtn.disabled) {
+            chatForm.requestSubmit();
         }
-
-        const reader=response.body.getReader();
-        const decoder=new TextDecoder();
-        let buffer="";
-        while(true){
-            const{value,done}=await reader.read();
-            if (done){
-                break;
-            }
-            buffer+=decoder.decode(value,{stream:true});
-            const events=buffer.split("\n");
-            buffer=events.pop();
-            for (const eventText of events){
-                const lines=eventText.split("\n");
-                for (const line of lines){
-                    const text=line.slice(5).trim();
-                    if (text!=="completed"){
-                        output.textContent+=text+" ";
-                    }
-                }
-            }
-        }
-        statusLabel.textContent = "Completed";
-    } 
-    catch(error){
-        showError(error.message);
-    }
-    finally{
-        setBusy(false);
     }
 });
