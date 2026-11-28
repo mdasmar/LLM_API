@@ -19,13 +19,13 @@ app=FastAPI(title=settings.app_name,
 BASE_DIR=Path(__file__).resolve().parent
 
 app.mount("/static",
-          StaticFiles(directory=BASE_DIR/"static",
-                      name="static"))
+          StaticFiles(directory=BASE_DIR/"static"),
+                      name="static")
 
 templates=Jinja2Templates(directory=BASE_DIR/"template")
 
 #In production database is used
-idempotent_store=dict[str,Response]={}
+idempotent_store:dict[str,Response]={}
 
 def chat_logs(message:str,answer:str):
     """Saves logs of chats after API response"""
