@@ -1,66 +1,115 @@
-# LLM_API
-Production ready Streaming LLM API
+# LLM API
 
-Clone the repo:
-```bash
-git clone https://github.com/mdasmar/LLM_API.git
+A FastAPI-based Streaming LLM API designed with production-oriented backend features such as API authentication, rate limiting, response streaming, caching, and error handling.
+
+## Features
+
+- Streaming and non-streaming responses
+- API key authentication
+- Configurable rate limiting
+- Idempotency-based response caching
+- Automatic retries and timeout handling
+- Background chat logging
+- Interactive web interface
+- Environment-based configuration
+
+## Tech Stack
+
+- Python 3.13+
+- FastAPI
+- Uvicorn
+- Pydantic
+- Jinja2
+- HTML, CSS and JavaScript
+- uv (Python package manager)
+
+## Project Structure
+
 ```
-
-Create a virtual environment:
-```bash
-uv venv
-un init
-```
-
-Activate the Environment:
-```bash
-.venv\Scripts\activate
-```
-
-Add requirements.txt:
-```
-fastapi==0.165.0
-jinja2==3.1.6
-uvicorn==0.54.0
-pydantic-settings==2.16.3
-langchain-groq==1.2.1
-```
-
-Install the requirements:
-```bash
-uv add -r requirements.txt
-```
-
-Add Folder Structure:
-
 LLM_API/
-│
-├── app.py
-│
 ├── src/
 │   └── llm_api/
-│       ├── __init__.py
+│       ├── services/
+│       │   └── llm_service.py
 │       ├── config.py
 │       ├── models.py
-│       ├── security.py
 │       ├── rate_limiter.py
-│       └── services/
-│           ├── __init__.py
-│           └── llm_service.py
-│
-├── template/
-│   └── index.html
-│
+│       └── security.py
 ├── static/
-│   ├── app.js
-│   └── style.css
-│
+├── template/
+├── app.py
 ├── requirements.txt
-└── pyproject.toml
+├── pyproject.toml
+├── uv.lock
+├── .gitignore
+└── README.md
+```
 
-Run the application:
+## Installation and Setup
+
+### 1. Clone the repository
+
 ```bash
-python app.py
+git clone https://github.com/mdasmar/LLM_API.git
+cd LLM_API
+```
+
+### 2. Install dependencies
+
+```bash
+uv sync
+```
+
+### 3. Configure environment variables
+
+Create a `.env` file in the root directory:
+
+```env
+APP_NAME=LLM_API
+ENVIRONMENT=development
+API_KEY=your_secret_api_key
+LLM_MODEL=your_model_name
+RATE_LIMIT=5
+RATE_WINDOW_SECONDS=60
+```
+
+### 4. Run the application
+
+```bash
+uv run python app.py
+```
+
+The application will be available at:
+
+- Web Interface: http://127.0.0.1:8080
+- Swagger UI: http://127.0.0.1:8080/docs
+
+## API Endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/` | Web interface |
+| GET | `/health` | API health check |
+| POST | `/v1/chat` | Non-streaming response |
+| POST | `/v1/stream` | Streaming response |
+
+## Authentication
+
+Protected API endpoints require an API key in the request header.
+
+```
+X-API-KEY: your_secret_api_key
+```
+
+## Example Request
+
+```json
+{
+    "message": "What is Artificial Intelligence?",
+    "temperature": 0.7
+}
 ```
 
 
+
+GitHub: [mdasmar](https://github.com/mdasmar)
