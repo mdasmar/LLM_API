@@ -33,7 +33,30 @@ uv add -r requirements.txt
 
 Add Folder Structure:
 
-LLM_API
+LLM_API/
+│
+├── app.py
+│
+├── src/
+│   └── llm_api/
+│       ├── __init__.py
+│       ├── config.py
+│       ├── models.py
+│       ├── security.py
+│       ├── rate_limiter.py
+│       └── services/
+│           ├── __init__.py
+│           └── llm_service.py
+│
+├── template/
+│   └── index.html
+│
+├── static/
+│   ├── app.js
+│   └── style.css
+│
+├── requirements.txt
+└── pyproject.toml
 
 Run the application:
 ```bash
