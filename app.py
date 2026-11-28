@@ -4,7 +4,7 @@ from src.llm_api.rate_limiter import check_rate_limit
 from src.llm_api.security import verify
 from src.llm_api.services.llm_service import retry,stream
 
-from fastapi import FastAPI,BackgroundTasks,Depends,Header,HTTPException
+from fastapi import FastAPI,BackgroundTasks,Depends,Header,HTTPException,Request
 import json
 import uvicorn
 import asyncio
@@ -35,7 +35,7 @@ def chat_logs(message:str,answer:str):
                                ensure_ascii=False)+"\n")
 
 @app.get("/",response_class=HTMLResponse)
-async def home(request:chatRequest):
+async def home(request:Request):
     "UI interface"
 
     return templates.TemplateResponse(request=request,
