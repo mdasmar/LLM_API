@@ -10,53 +10,25 @@
 <body>
 
     <div class="container">
+        <h1>LLM API</h1>
+        <p>Your AI Assistant</p>
 
-        <header>
-            <h1>LLM API</h1>
-            <p>AI Chat Assistant</p>
-            <span id="status">Checking server...</span>
-        </header>
+        <input type="password" id="apiKey" placeholder="Enter API key">
 
-        <div class="settings">
-
-            <label>API Key</label>
-            <input type="password" id="apiKey"
-                   placeholder="Enter your API key">
-
-            <label>Temperature</label>
-            <input type="number" id="temperature"
-                   value="0.7" min="0" max="2" step="0.1">
-
-            <label>Response Mode</label>
-            <select id="mode">
-                <option value="chat">Normal Response</option>
-                <option value="stream">Streaming Response</option>
-            </select>
-
+        <div class="modes">
+            <button id="stream" onclick="setMode(true)">Streaming</button>
+            <button id="normal" class="active" onclick="setMode(false)">Non-streaming</button>
         </div>
 
-        <div id="chatBox" class="chat-box">
-            <div class="message bot">
-                Hello! How can I help you today?
-            </div>
-        </div>
+        <div id="chat"></div>
 
         <form id="chatForm">
-            <textarea id="message"
-                      placeholder="Enter your message..."
-                      minlength="2"
-                      maxlength="1000"
-                      required></textarea>
-
-            <button type="submit" id="sendBtn">Send</button>
+            <input id="message" placeholder="Type your message..."
+                   minlength="2" maxlength="1000" required>
+            <button type="submit">Send</button>
         </form>
-
-        <button id="clearBtn" class="clear-btn">
-            Clear Chat
-        </button>
-
     </div>
 
-    <script src="/static/app.js"></script>
+    <script src="/static/script.js"></script>
 </body>
 </html>

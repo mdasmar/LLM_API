@@ -15,11 +15,11 @@ async def retry(message:str,temperature:float=0.7,max_retry:int=3)->str:
             if attempt==max_retry:
                 raise
 
-async def stream(message:str):
+async def stream(message:str,temperature:float=0.7):
     """Generates Streaming response"""
 
     response=f"AI is providing this answer for:{message}"
 
     for word in response.split():
         await asyncio.sleep(0.1)
-        yield word
+        yield word+" "
