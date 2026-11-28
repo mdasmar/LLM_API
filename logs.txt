@@ -1,1 +1,4 @@
 
+{"message": "hu", "answer": "Response:AI is providing this answer for:hu,temperature:0.7"}
+{"message": "bello", "answer": "Response:AI is providing this answer for:bello,temperature:1.0"}
+{"message": "hii", "answer": "Response:AI is providing this answer for:hii,temperature:1.0"}

@@ -1,8 +1,13 @@
-
 const chat = document.getElementById("chat");
 const input = document.getElementById("message");
 const form = document.getElementById("chatForm");
 const button = form.querySelector("button");
+const tempInput = document.getElementById("temperature");
+const tempValue = document.getElementById("tempValue");
+
+tempInput.addEventListener("input", () => {
+    tempValue.textContent = tempInput.value;
+});
 
 let streaming = false;
 
@@ -27,6 +32,7 @@ form.addEventListener("submit", async (e) => {
     const message = input.value.trim();
     const apiKey = document.getElementById("apiKey").value.trim();
     const mode = streaming;
+    const temperature = parseFloat(tempInput.value);   // add this line
 
     if (!apiKey) return alert("Enter your API key");
     if (message.length < 2 || button.disabled) return;
@@ -47,7 +53,7 @@ form.addEventListener("submit", async (e) => {
                 },
                 body: JSON.stringify({
                     message: message,
-                    temperature: 0.7
+                    temperature: temperature
                 })
             }
         );
