@@ -13,7 +13,7 @@ def check_rate_limit(user_id:str):
         request_history[user_id]=[]
 
     request_history[user_id]=[timestamp for timestamp in request_history[user_id] if curr_time-timestamp<settings.rate_window_seconds]
-    if len(request_history[user_id])>settings.rate_limit:
+    if len(request_history[user_id])>=settings.rate_limit:
         raise HTTPException(status_code=429,
                             detail="Rate limit reached. Wait for some time")
 

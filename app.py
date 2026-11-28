@@ -87,7 +87,7 @@ async def stream_chat(request:chatRequest,api_key:str=Depends(verify)):
     "Streaming response"
     check_rate_limit(api_key)
 
-    return StreamingResponse(stream(request.message),
+    return StreamingResponse(stream(request.message,request.temperature),
                              media_type="text/event-stream",
                              headers={"cache-control":"no-cache",
                                       "connection":"keep-alive"})

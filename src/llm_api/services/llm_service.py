@@ -1,14 +1,10 @@
 import asyncio
-#from langchain_groq import ChatGroq
-from src.llm_api.config import settings
-
-#LLM=ChatGroq(model=settings.llm_model,api_key=settings.api_key)
 
 async def llm(message:str):
     """LLM which responds to user queries"""
     
     response=f"AI is providing this answer for:{message}"
-    return  f"Response:{response.content}"
+    return  f"Response:{response}"
 
 async def retry(message:str,temperature:float=0.7,max_retry:int=3)->str:
     """Retries model invoke if response is not generated"""
